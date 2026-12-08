@@ -24,24 +24,27 @@ jobs:
       - name: Extract project ZIP
         run: |
           unzip -o Hesabyar23-Android.zip -d extracted
-          echo "Project files:"
-          find extracted -maxdepth 3 -type f
+
+      - name: Fix Java and Kotlin targets
+        run: |
+          FILE="extracted/Hesabyar_v1_Project/app/build.gradle"
+          sed -i '/android {/a\
+              compileOptions {\
+                  sourceCompatibility JavaVersion.VERSION_17\
+                  targetCompatibility JavaVersion.VERSION_17\
+              }\
+              kotlinOptions {\
+                  jvmTarget = "17"\
+              }' "$FILE"
 
       - name: Build APK
         run: |
-          if [ -f extracted/Hesabyar_v1_Project/app/build.gradle ]; then
-            PROJECT_DIR="extracted/Hesabyar_v1_Project"
-          else
-            PROJECT_DIR="extracted"
-          fi
-
-          echo "Using project: $PROJECT_DIR"
-          gradle -p "$PROJECT_DIR" assembleDebug
+          gradle -p extracted/Hesabyar_v1_Project assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Hesabyar-APK
-          path: |
-            extracted/**/app/build/outputs/apk/debug/*.apk
+          path: extracted/Hesabyar_v1_Project/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          
